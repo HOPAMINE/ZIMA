@@ -1,0 +1,27 @@
+{
+  "welcome": "⊹\n\n**{name}.**\n\nI am Zima.\n\nYou have entered an ecosystem of builders. Before you participate, you will move through three points of orientation.\n\nProceed to <#{manifesto_channel}>.",
+  
+  "manifesto_done": "⊹\n\nNoted.\n\nProceed to <#{rules_channel}>.",
+  
+  "rules_done": "⊹\n\nUnderstood.\n\nI need to register who you are. Proceed to <#{get_role_channel}>.",
+  
+  "rules_done_public": "⊹\n\n**{name}.**\n\nI need to register who you are.\n\nWhen you are ready, open the form below.",
+  
+  "role_selection_prompt": "⊹\n\nProfile received.\n\nSelect your roles. These determine the connections I will draw between you and the network.",
+  
+  "profile_done": "⊹\n\nProfile registered.\n\nI will introduce you to the network in <#{intro_channel}>.",
+  
+  "fully_onboarded": "⊹\n\nYou are now part of Hopamine.\n\nWhen you need builders aligned with your work, summon me: `/zima call`.\n\nChange the world the way you know how to.",
+  
+  "no_matches": "⊹\n\nThe network is still gathering signal. No matches yet.\n\nReturn when more builders complete their profiles.",
+  
+  "match_intro": "Three builders aligned with your trajectory.",
+  
+  "search_no_results": "⊹\n\nNo builders match that keyword.\n\nThe network is young. As more profiles complete, this command sharpens.",
+  
+  "profile_not_complete": "⊹\n\nProfile incomplete.\n\nRun `/zima onboard` to register yourself.",
+  
+  "already_onboarded": "⊹\n\nYour profile is complete.\n\nUse `/zima profile` to view it or `/zima call` to find connections.",
+  
+  "help_intro": "I help you find builders and orient within the ecosystem."
+}
