@@ -1,0 +1,4 @@
+# Licensed commercial masters stay out of this public repo — the subset .woff2
+# builds are committed instead. See README.md.
+*.ttf
+*.otf
