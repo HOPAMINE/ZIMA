@@ -1,0 +1,30 @@
+# Frontend Dockerfile
+#
+# NOTE (see README.internal.md "Frontend" section): this builds
+# src/frontend/ as it exists today — a Create React App scaffold written
+# against the OLD, pre-rebuild mocked API shape. It has not been rebuilt
+# against the real backend from this pass (that's the next planned phase:
+# backend -> data pipeline -> frontend, in that stated order). This
+# Dockerfile is structurally correct and will keep working unchanged once
+# src/frontend/ is replaced in place with the real build — nothing here is
+# expected to need to change for that, only the source it's building.
+FROM node:18-alpine AS build
+
+WORKDIR /app
+
+COPY src/frontend/package*.json ./
+RUN npm ci
+
+COPY src/frontend ./
+RUN npm run build
+
+FROM nginx:alpine
+COPY --from=build /app/build /usr/share/nginx/html
+COPY nginx.conf /etc/nginx/conf.d/default.conf
+
+EXPOSE 3000
+
+HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
+    CMD wget -q --spider http://localhost:3000/ || exit 1
+
+CMD ["nginx", "-g", "daemon off;"]

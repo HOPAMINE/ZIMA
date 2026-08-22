@@ -6,27 +6,27 @@
 <title>Hopamine — the builders network · powered by Zima</title>
 <style>
   :root{
-    /* Monologue — void canvas, Sky Signal as brand */
-    --bg:#000000; --panel:rgba(25,25,25,.92); --card:#191919; --card2:#282828;
-    --border:#282828; --border2:#3f3f3f;
-    --text:#ffffff; --muted:#c0c0c0; --dim:#7f7f7f;
-    --accent:#44ccff; --accent-dim:#19d0e8; --accent-ghost:rgba(68,204,255,.12);
-    --deep-teal:#062f34; --charcoal:#363636;
+    /* HOPAMINE brand colors */
+    --bg:#131313; --panel:rgba(30,97,147,.92); --card:#062F34; --card2:#57B8DC;
+    --border:#57B8DC; --border2:#E93CA7;
+    --text:#F4F2EB; --muted:#E7E4DB; --dim:#A4C24B;
+    --accent:#57B8DC; --accent-dim:#1E6193; --accent-ghost:rgba(87,184,220,.12);
+    --deep-teal:#062F34; --charcoal:#363636;
     --serif:'Instrument Serif',Georgia,'Times New Roman',serif;
-    --heat:#19d0e8; --heat2:#44ccff; --heat-bg:rgba(25,208,232,.13); --heat-line:rgba(25,208,232,.42);
-    --beta:#c0c0c0; --beta-bg:rgba(192,192,192,.12); --beta-line:rgba(192,192,192,.34);
-    --good:#19d0e8; --good-bg:rgba(25,208,232,.12); --good-line:rgba(25,208,232,.4);
-    --amber:#7f7f7f; --amber-bg:rgba(127,127,127,.15);
+    --heat:#E93CA7; --heat2:#57B8DC; --heat-bg:rgba(233,60,167,.13); --heat-line:rgba(233,60,167,.42);
+    --beta:#A4C24B; --beta-bg:rgba(164,194,75,.12); --beta-line:rgba(164,194,75,.34);
+    --good:#54d6a6; --good-bg:rgba(84,214,166,.12); --good-line:rgba(84,214,166,.4);
+    --amber:#DE7A48; --amber-bg:rgba(222,122,72,.15);
     --font-hand:'Caveat',ui-rounded,cursive;
     --mono:'DM Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
     --sans:'Geist',-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
   }
   *{box-sizing:border-box}
   html,body{margin:0;padding:0;background:#000;color:var(--text);font-family:var(--sans)}
-  body{font-size:15px;line-height:1.5;overflow-x:hidden;background:#15120f;padding-bottom:96px}
+  body{font-size:15px;line-height:1.5;overflow-x:hidden;background:#131313;padding-bottom:96px}
   body::before{content:"";position:fixed;inset:-20%;z-index:0;pointer-events:none;
-    background:radial-gradient(700px 500px at 30% 20%,rgba(68,204,255,.055),transparent 60%),
-               radial-gradient(800px 600px at 75% 70%,rgba(25,208,232,.045),transparent 60%);
+    background:radial-gradient(700px 500px at 30% 20%,rgba(87,184,220,.055),transparent 60%),
+               radial-gradient(800px 600px at 75% 70%,rgba(87,184,220,.045),transparent 60%);
     animation:drift 26s ease-in-out infinite alternate}
   @keyframes drift{from{transform:translate(0,0) scale(1)}to{transform:translate(4%,-3%) scale(1.06)}}
   body::after{content:"";position:fixed;inset:0;z-index:120;pointer-events:none;opacity:.05;mix-blend-mode:overlay;
@@ -647,8 +647,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Instrument+Serif:ital@0;1&family=DM+Mono:wght@400;500&family=Geist:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.11.0/dist/tabler-icons.min.css">
-<script src="https://unpkg.com/globe.gl"></script>
-<script src="https://cdn.jsdelivr.net/npm/topojson-client@3/dist/topojson-client.min.js"></script>
+<script src="https://unpkg.com/globe.gl@2.46.1/dist/globe.gl.min.js" integrity="sha384-fS13P48RBFel+cPUp5960AhzvtEr64LerQ00neZuM+Hi/VDxxemdQnN7IcWPYvPb" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js" integrity="sha384-Ukv1p/xTma6P4/2bY5KzWBw+ydSpXmhCMtyciIQVDJ1RmOxtCYNMF1uXT9T63H67" crossorigin="anonymous"></script>
 </head>
 <body>
 

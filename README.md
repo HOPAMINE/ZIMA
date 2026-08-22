@@ -1,68 +1,142 @@
-# Zima
+# ZIMA
 
-Discord bot for member onboarding: collect a profile, save it to Supabase, and grant the **Vetted** role. Built with room to grow into quest-based role rewards later.
+**The Builders Network** — a community platform that connects builders
+working on regenerative, solarpunk, and tools-for-sovereignty projects,
+matched by skills and by *neurotype*: ten builder archetypes describing how
+someone works and what they naturally bring to a project, not a personality
+quiz gimmick but the backbone of how matching actually scores compatibility.
 
-## What it does
+Built under the HOPAMINE brand. Onboarding happens on Discord; the web
+platform is where matching, projects, and the builder directory live.
 
-1. An admin runs `/setup-onboarding` in your onboarding channel — Zima posts a welcome embed with a **Get started** button.
-2. New members get a ping in that channel when they join (until they finish onboarding).
-3. **Get started** opens a modal (name, location, skills, bio, links). Discord username is captured automatically.
-4. On submit, the profile is upserted in Supabase, a `role_grants` row is recorded, and the **Vetted** role is assigned.
+## The ten archetypes
 
-## Setup
+| | Archetype | |
+|---|---|---|
+| 🌱 | **Seedcaster** | *"They plant what others haven't imagined yet."* — regenerative agriculture, food forests, seed saving |
+| ⚙️ | **Fabricant** | *"If it doesn't exist, they build it."* — mechanical engineering, fabrication, open-source hardware |
+| 🍄 | **Mycelian** | *"They think in networks and grow in the dark."* — biology, biomaterials, fermentation, bioremediation |
+| 🏗️ | **Terraformer** | *"They redesign the spaces we inhabit."* — sustainable architecture, passive design, land trusts |
+| 💻 | **Developer** | *"They write the tools of sovereignty."* — software, AI/ML, data pipelines, automation |
+| 🎨 | **Artisan** | *"They make the future beautiful enough to want."* — visual design, UI/UX, solarpunk aesthetics |
+| 📡 | **Chronicler** | *"They make sure the work gets seen."* — storytelling, video, writing, community media |
+| 🌿 | **Cultivar** | *"They bridge the lab and the land."* — food science, plant medicine, crop research |
+| 🔗 | **Loomkeeper** | *"They hold the network together."* — community building, event production, partnerships |
+| 📜 | **Verdant** | *"They change the rules of the game."* — policy, advocacy, circular economics, governance |
 
-### 1. Discord application
+## Architecture
 
-1. [Discord Developer Portal](https://discord.com/developers/applications) → your app → **Bot** → copy **Token** → `DISCORD_TOKEN`.
-2. **General Information** → copy **Application ID** → `DISCORD_APPLICATION_ID`. (You do **not** need **Public Key** — that is only for HTTP/webhook bots, not Zima.)
-3. Enable **Server Members Intent** under Privileged Gateway Intents.
-4. Invite the bot with permissions: `Manage Roles`, `Send Messages`, `Use Slash Commands`, `View Channels`.
-5. In your Discord server: create a **Vetted** role and place the bot’s role **above** it.
-6. Create an onboarding channel; copy its ID (Developer Mode → right‑click channel → **Copy Channel ID**).
-
-### 2. Supabase
-
-1. Create a project at [supabase.com](https://supabase.com).
-2. Run `supabase/schema.sql` in the SQL editor.
-3. Copy **Project URL** and **service_role** key (Settings → API). Use the service role only on the server, never in the client.
-
-### 3. Environment
-
-```bash
-cd zima-bot
-cp .env.example .env
-# fill in all values
-3. **Required before `npm run dev`:** **Bot** → **Privileged Gateway Intents** → enable **SERVER MEMBERS INTENT** → **Save**. Without this, the bot crashes with `Used disallowed intents`.
-npm run register-commands
-4. Invite the bot: **OAuth2 → URL Generator** → scopes **`bot`** + **`applications.commands`** → permissions **Manage Roles**, **Send Messages**, **View Channels** → open URL and add to your server. The bot must appear in the member list before `npm run register-commands` works.
+```
+ZIMA/
+├── src/
+│   ├── index.js, config.js, features/, handlers/, roles/   # Discord bot (discord.js)
+│   ├── api/, core/, database/, db/, services/               # FastAPI backend (Python)
+│   └── frontend/                                            # Web app (React) — in active rebuild
+├── demo/                # Live prototype pages (deployed via Vercel)
+├── migrations/           # Alembic schema migrations
+├── supabase/schema.sql   # Same schema, for a Supabase-hosted Postgres
+├── scripts/seed_data.py  # Generates a realistic dev/test dataset — not for production use
+└── tests/
 ```
 
-In your onboarding channel, run `/setup-onboarding` once.
+**Backend**: FastAPI + PostgreSQL + SQLAlchemy, Discord OAuth2 for auth,
+Alembic for migrations. Matching is deterministic, pure-code scoring — no
+LLM calls in the hot path. **Discord bot**: discord.js, handles onboarding
+and role management, writes into the same database the API reads from.
+**Frontend**: React — currently mid-rebuild against the backend above; the
+`demo/` folder is the current live public preview in the meantime.
 
-## Environment variables
+## Quick start
 
-| Variable | Where to find it in Discord |
-|----------|-----------------------------|
-| `DISCORD_TOKEN` | Developer Portal → **Bot** → Token |
-| `DISCORD_APPLICATION_ID` | Developer Portal → **General Information** → Application ID |
-| `DISCORD_SERVER_ID` | Your server icon → **Copy Server ID** (Developer Mode on). Optional; speeds up slash command registration. |
-| `ONBOARDING_CHANNEL_ID` | Onboarding channel → **Copy Channel ID** |
-| `VETTED_ROLE_ID` | **Server Settings** → **Roles** → Vetted role → **Copy Role ID** |
-| `SUPABASE_URL` | Supabase → Settings → API → Project URL |
-| `SUPABASE_SERVICE_ROLE_KEY` | Supabase → Settings → API → `service_role` |
+Prerequisites: Python 3.11+, Node.js 18+, PostgreSQL 16+ (with the
+`pgvector` and `pgcrypto` extensions available), Docker (optional).
 
-**Not used by Zima:** `PUBLIC_KEY`, `APP_ID` (from the old `discord-example-app` webhook sample).
+```bash
+git clone https://github.com/oldpengwin/ZIMA.git
+cd ZIMA
+cp .env.example .env
+# edit .env — at minimum set DATABASE_URL and SECRET_KEY
+```
 
-Legacy names still work if your `.env` already has them: `DISCORD_CLIENT_ID` → application ID, `DISCORD_GUILD_ID` → server ID.
+**Backend:**
 
-## Future: quests and role progression
+```bash
+python -m venv venv
+source venv/bin/activate   # Windows: venv\Scripts\activate
+pip install -r requirements.txt
+alembic upgrade head
+python src/main.py
+```
 
-- `role_grants` logs every role Zima assigns (onboarding today; quests later).
-- `quest_completions` is ready for tracking finished quests.
-- Extend `roleKeys` and `questRoleMap` in `src/config.js` and `src/roles/roleManager.js` to grant new roles when quests complete.
+API docs are then at `http://localhost:8000/api/docs`.
 
-## Scripts
+Want realistic dev data to work against instead of an empty database?
 
-- `npm run dev` — run with file watch
-- `npm start` — production run
-- `npm run register-commands` — register slash commands
+```bash
+python -m scripts.seed_data --reset --profiles 300
+```
+
+**Discord bot** (shares the same `.env` as the backend):
+
+```bash
+npm install
+npm start
+```
+
+**Frontend** (currently in active rebuild — see the note above):
+
+```bash
+cd src/frontend
+npm install
+npm start
+```
+
+**Or everything at once with Docker:**
+
+```bash
+docker compose up --build
+```
+
+## Testing
+
+```bash
+alembic upgrade head          # tests run against a real schema, not mocks
+python -m pytest tests/backend/
+```
+
+## API surface
+
+| | |
+|---|---|
+| `GET /api/v1/auth/discord/login` / `/callback` | Discord OAuth2 |
+| `POST /api/v1/profiles` · `GET/PUT /profiles/{id}` · `GET /profiles?q=` | Profile CRUD + search |
+| `GET /api/v1/profiles/{id}/stats` | Precomputed connection/project/match summary |
+| `GET /api/v1/profiles/{id}/roles` | Discord role-grant history |
+| `GET /api/v1/match/{user_id}` · `POST /match/request` · `PUT /match/requests/{id}` | Matching + connection requests |
+| `POST /api/v1/projects` · `GET /projects` · `POST /projects/{id}/join` | Projects |
+| `GET /api/v1/users/me/export` · `DELETE /users/me` | Data export / right-to-erasure |
+| `GET /api/v1/neurotypes` | The ten archetypes, machine-readable |
+
+Full interactive docs at `/api/docs` once the server is running.
+
+## Discord bot
+
+- `/setup-onboarding` — posts the onboarding flow in a channel
+- Completing onboarding grants the **Vetted** role automatically
+
+## Contributing
+
+1. Fork the repository
+2. Create a feature branch
+3. Write tests for behavior, not just syntax — this project runs its test
+   suite against a real database, not mocks
+4. Submit a pull request
+
+## License
+
+MIT
+
+## Status
+
+Backend and data layer are in active use and under test. The web frontend
+is mid-rebuild; `demo/` is the current live preview.

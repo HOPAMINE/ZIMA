@@ -1,11 +1,13 @@
-import { MessageFlags } from 'discord.js';
-import { getProfileByDiscordId, upsertProfile } from '../../db/supabase.js';
+import { ActionRowBuilder, ButtonBuilder, ButtonStyle, MessageFlags } from 'discord.js';
+import { getProfileByDiscordId, upsertProfile } from '../../lib/apiClient.js';
 import { grantRole, RoleGrantError } from '../../roles/roleManager.js';
+import { QUIZ_IDS } from '../quiz/constants.js';
 import {
   buildProfileModal,
   buildStartRow,
   buildWelcomeEmbed,
   getModalField,
+  parseLinks,
   parseSkills,
 } from './components.js';
 import { CUSTOM_IDS } from './constants.js';
@@ -40,7 +42,7 @@ export async function handleProfileModal(interaction) {
   const location = getModalField(interaction, CUSTOM_IDS.FIELD_LOCATION);
   const skills = parseSkills(getModalField(interaction, CUSTOM_IDS.FIELD_SKILLS));
   const bio = getModalField(interaction, CUSTOM_IDS.FIELD_BIO) || null;
-  const links = getModalField(interaction, CUSTOM_IDS.FIELD_LINKS) || null;
+  const links = parseLinks(getModalField(interaction, CUSTOM_IDS.FIELD_LINKS));
   const discordUsername = interaction.user.username;
 
   try {
@@ -52,7 +54,7 @@ export async function handleProfileModal(interaction) {
       skills,
       bio,
       links,
-      onboarding_completed_at: new Date().toISOString(),
+      onboarding_completed: true,
     });
 
     await grantRole(member, 'vetted', {
@@ -60,11 +62,20 @@ export async function handleProfileModal(interaction) {
       metadata: { display_name: displayName },
     });
 
+    const quizButton = new ActionRowBuilder().addComponents(
+      new ButtonBuilder()
+        .setCustomId(QUIZ_IDS.START)
+        .setLabel('Take the typology quiz')
+        .setStyle(ButtonStyle.Success),
+    );
     return interaction.editReply({
       content: [
         `Thanks, **${displayName}**! Your profile is saved.`,
         `You have been given the **Vetted** role. Welcome aboard.`,
+        '',
+        'Next: find your archetype. Take the typology quiz below (or run `/quiz` anytime).',
       ].join('\n'),
+      components: [quizButton],
     });
   } catch (err) {
     console.error('Onboarding failed:', err);
