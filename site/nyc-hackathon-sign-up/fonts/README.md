@@ -1,75 +1,124 @@
-# Bootzy — web builds
+# Hopamine brand fonts — web builds
 
-Converted from the supplied `BootzyTM.ttf` master (Bootzy TM Regular, v1.000,
-407 glyphs, 2048 upem). The master is **not** committed here — this repo is
-public and the TTF is a licensed commercial face. Keep it somewhere private;
-`build_fonts.py` regenerates everything below from it.
+WOFF2 subsets of the six supplied TTF masters, for the Green Tech Futures
+registration page. Masters are **not** committed — this repo is public and
+these are licensed commercial faces. Keep them somewhere private;
+`build_fonts.py` regenerates every file below from them.
 
 ## Files
 
-| File | Coverage | Features | Size |
-|---|---|---|---|
-| `Bootzy.woff2` | Basic Latin + typographic punctuation (106 cp) | `kern` `calt` | 88.8 KB |
-| `Bootzy-lean.woff2` | Uppercase + punctuation only (73 cp) | `kern` `calt` | 56.4 KB |
-| `Bootzy-min.woff2` | Basic Latin + punctuation (106 cp) | `kern` | 27.1 KB |
+| File | Role | Coverage | Features kept | Size |
+|---|---|---|---|---|
+| `Bootzy.woff2` | T1 display | Basic Latin + punct | `kern` `calt` | 89.5 KB |
+| `Bootzy-lean.woff2` | T1, caps-only alt | uppercase + punct | `kern` `calt` | 57.1 KB |
+| `Bootzy-min.woff2` | T1, no-calt alt | Basic Latin + punct | `kern` | 27.8 KB |
+| `AppleGaramond.woff2` | reading tier, regular | Latin-1 | legacy `kern` | 40.3 KB |
+| `AppleGaramondBold.woff2` | reading tier, real bold | Latin-1 | legacy `kern` | 40.1 KB |
+| `AppleGaramondLight.woff2` | reading tier, light | Latin-1 | legacy `kern` | 40.5 KB |
+| `BillaMount.woff2` | cursive overlay | Basic Latin + punct | `kern` | 53.1 KB |
+| `Glamour.woff2` | bilingual cursive | Latin-1 | `kern` `liga` | 67.6 KB |
 
-`Bootzy.woff2` is the default — drop-in for the `@font-face` rule already in
-`index.html`. Use `Bootzy-lean.woff2` instead if the T1 display tier is
-genuinely all-caps everywhere (saves 32 KB; rename it to `Bootzy.woff2`).
+The four the page already references are Bootzy, the two Garamonds, and
+BillaMount — 223 KB together. Glamour and Garamond Light are extra.
+
+All eight were loaded and rendered in Chromium before committing.
 
 ```css
-@font-face {
-  font-family: 'Bootzy';
-  src: url('fonts/Bootzy.woff2') format('woff2');
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-}
+@font-face { font-family:'Bootzy'; src:url('fonts/Bootzy.woff2') format('woff2');
+             font-weight:400; font-display:swap }
+@font-face { font-family:'AppleGaramond'; src:url('fonts/AppleGaramond.woff2') format('woff2');
+             font-weight:400; font-display:swap }
+@font-face { font-family:'AppleGaramond'; src:url('fonts/AppleGaramondBold.woff2') format('woff2');
+             font-weight:700; font-display:swap }
+@font-face { font-family:'AppleGaramond'; src:url('fonts/AppleGaramondLight.woff2') format('woff2');
+             font-weight:300; font-display:swap }
+@font-face { font-family:'BillaMount'; src:url('fonts/BillaMount.woff2') format('woff2');
+             font-weight:400; font-display:swap }
+@font-face { font-family:'Glamour'; src:url('fonts/Glamour.woff2') format('woff2');
+             font-weight:400; font-display:swap }
 ```
 
-## Why `calt` is worth 60 KB
+Garamond Light ships as its own master named `Apple Garamond Light`, not as a
+weight axis. Declaring it at `font-weight:300` under the shared `AppleGaramond`
+family, as above, is what makes `font-weight:300` select it.
 
-Bootzy ships a 472-rule contextual-alternates system whose entire job is
-repeated letters: a second identical letter substitutes to `.ss2`, a third to
-`.SS3`. `GREEN`, `SEEDING`, `APPLY`, `II` all hit it.
+## Bootzy: why `calt` is worth 60 KB
+
+Bootzy carries a 472-rule contextual-alternates system that exists for one
+purpose — repeated letters. A second identical letter substitutes to `.ss2`, a
+third to `.SS3`. `GREEN`, `SEEDING`, `APPLY` all hit it.
 
 That is the typeface's own answer to the `I`-collision problem in §1.3 of the
 visual language. Verified in Chromium at the guide's §1.2 tracking of −5.5%:
-with `calt` the doubled pairs stay distinct; with `kern` alone they collide
-into clones. Keeping the feature is what pulls in the 160 alternate glyphs and
-takes the file from 27 KB to 89 KB.
+with `calt` the doubled pairs stay distinct, without it they collide into
+clones. Retaining the feature pulls in 160 alternate glyphs, which is the
+entire difference between `Bootzy-min.woff2` (27.8 KB) and `Bootzy.woff2`
+(89.5 KB).
 
-Two consequences worth acting on:
+Two consequences:
 
-- The **−2.0% `--track-t1` override can go back to the spec'd −5.5%**, now that
-  the real face (with `calt`) is the one loading. The override was set while
-  Bootzy wasn't loading at all.
+- The **−2.0% `--track-t1` override can go back to the spec'd −5.5%**. It was
+  set while Bootzy wasn't loading at all, so it was compensating for a fallback.
 - The **per-pair `I` kerning solver in the page JS may now double-correct**,
-  since the font is already handling the same collisions. Check it against a
+  since the font already handles those collisions. Test it against a
   doubled-letter headline before keeping both.
 
-## Glyphs the master does not have
+## Apple Garamond: kerning is in the legacy table
 
-Not a conversion loss — absent from the source font. Anything below renders in
-a fallback face if it appears in Bootzy-tier text:
+The three Garamonds have **no GPOS at all**. Their kerning — 534 / 621 / 626
+pairs — lives in the legacy TrueType `kern` table, which survives subsetting
+(530 / 609 / 620 pairs retained) and which Chromium does apply: `AV AW To Ta
+We Yo P.` measures 1466.6px kerned against 1578.2px with the table stripped,
+a 7% difference.
 
-`*` `~` `…` `•` `→` `←` `°` `×` `·` `«` `»` `′`
+Worth knowing because stripping that table is a common and silent subsetting
+default. If the reading tier ever looks loose after a rebuild, check `kern`
+survived.
 
-`U+00A0` (non-breaking space) is also absent from the source cmap; the build
+The three weights form an even ramp — measured ink mass 2274 / 3176 / 4450,
+each step 1.40×. Light is a real third weight, not a near-duplicate.
+
+## Per-face caveats
+
+**Glamour has no `Ç` or `ç`.** It cannot set *Français*. For a face carrying
+the bilingual cursive role that is a real limitation — check any French string
+before setting it in Glamour. It also has **no straight `"` or `'`**, only
+curly, so use typographic quotes there.
+
+**Billa Mount has zero accented glyphs** (0/25 tested), confirming the earlier
+English-only finding. Any accented character in BillaMount text drops to a
+fallback face mid-word.
+
+**Bootzy is missing** `*` `~` `…` `•` `→` `←` `°` `×` `·` `«` `»` `′`. Ellipsis
+and arrows are the realistic risks — write `...` rather than `…`, and set
+arrows in another tier.
+
+`U+00A0` (non-breaking space) is absent from several masters' cmaps; the build
 maps it onto the space glyph so `&nbsp;` doesn't drop out of the typeface.
 
-Ellipsis and arrows are the realistic risks — write `...` rather than `…`, and
-set arrows in a different tier.
+Opt-in stylistic sets were dropped: Billa Mount's `ss07` `ss09` `ss12` and
+Glamour's `ss01`–`ss28`. Nothing in CSS selects them, and they carry a large
+alternate-glyph payload. If the design wants Glamour's swashes, rebuild with
+those tags added to `KEEP` in `build_fonts.py`.
 
-## Still missing
-
-`AppleGaramond.woff2`, `AppleGaramondBold.woff2`, `BillaMount.woff2` — masters
-were never supplied to this session. `build_fonts.py` handles them unchanged
-once the TTFs exist; only the coverage list needs revisiting per face.
+No italic was supplied for any face. Italic body copy will be synthesised by
+the browser (obliqued) unless the design avoids it.
 
 ## Rebuild
 
 ```sh
 pip install 'fonttools[woff]' brotli
-python3 build_fonts.py   # expects BootzyTM.ttf alongside it
+python3 build_fonts.py <masters-dir> <output-dir>
 ```
+
+Once `index.html` is settled, these can be cut much smaller by subsetting to
+exactly the glyphs the page renders:
+
+```sh
+pyftsubset BillaMount.ttf --text="$(sed 's/<[^>]*>//g' ../index.html | tr -d '\n')" \
+  --flavor=woff2 --layout-features='kern' --output-file=BillaMount.woff2
+```
+
+That is how the earlier 15 KB BillaMount and 29 KB Bootzy builds were made.
+The builds here are deliberately page-independent so copy edits can't break
+them.
